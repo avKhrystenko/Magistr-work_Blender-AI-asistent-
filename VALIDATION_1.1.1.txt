@@ -1,0 +1,26 @@
+Blender AI Assistant 1.1.1 — Validation Report
+
+Build target: Blender 5.0+
+Package version: 1.1.1
+Baseline: 1.1.0 expanded-controller candidate. The 1.0.0 stable archive remains unchanged.
+Release status: candidate build; new Blender runtime actions still require user verification in Blender 5.0.1.
+
+1.1.1 changes
+- Clarified the Action Plan system instructions: step-level id is allowed only for object/collection creation and duplication.
+- Added correct examples for modifier, JOIN_OBJECTS and DELETE_OBJECT steps without id.
+- Improved validation errors to identify the offending action and explain that object references belong in params.
+- Kept strict validation: unexpected id fields are rejected, not silently stripped.
+
+Static validation
+- Python syntax compilation: PASS.
+- TOML manifest parse and version check (1.1.1): PASS.
+- ZIP archive integrity: PASS (CRC test).
+- JOIN_OBJECTS plan without id: ACCEPTED.
+- JOIN_OBJECTS plan with id: REJECTED with action-specific message.
+- ADD_BEVEL_MODIFIER and ADD_SUBSURF_MODIFIER without id: ACCEPTED.
+- Modifier step with id: REJECTED with action-specific message.
+- DELETE_OBJECT without id: ACCEPTED.
+- Existing action-plan allowlist and reference lifecycle retained from 1.1.0.
+
+Runtime verification boundary
+The static tests do not execute Blender's bpy/BMesh/BVH runtime. The 1.1.0 action handlers remain unverified in Blender 5.0.1 until the user runs the runtime tests listed in the 1.1.0 validation report. The 1.1.1 change specifically addresses the model instruction/schema mismatch observed in user tests 3 and 5; it does not add Edit Mode operations.

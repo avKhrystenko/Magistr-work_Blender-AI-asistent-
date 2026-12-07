@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+id = "blender_ai_assistant"
+version = "1.1.2"
+name = "Blender AI Assistant"
+tagline = "AI assistant with expanded, controlled Blender scene actions"
+maintainer = "Andrii Khrystenko"
+type = "add-on"
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+network = "Send prompts and embedding requests to the OpenAI API"
+clipboard = "Paste prompts and copy assistant responses, source links, or the knowledge folder path"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", "*.zip", "tests/"]

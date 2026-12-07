@@ -1,0 +1,26 @@
+Blender AI Assistant 1.1.2 — Validation Report
+
+Build target: Blender 5.0+
+Package version: 1.1.2
+Baseline: user-provided 1.1.1 archive and Blender 5.0.1 runtime test results.
+
+1.1.2 changes
+- Added a final per-step ID self-audit to ACTION_PLAN instructions.
+- Normalizes an unnecessary step-level id only when the action is not in the creation/duplication allowlist.
+- Reports the number of normalized fields in the add-on status.
+- Keeps required creation IDs mandatory.
+- Keeps unknown action/parameter validation and logical object-reference validation strict.
+- Does not modify Blender runtime handlers, per-step confirmation, UUID registry, or Undo/Redo synchronization.
+
+Static tests performed outside Blender
+- Python syntax compilation: PASS.
+- Manifest version check (1.1.2): PASS.
+- DELETE_OBJECT with extra id: PASS after normalization.
+- ADD_BOOLEAN_MODIFIER with extra id: PASS after normalization.
+- ANALYZE_MESH with extra id: PASS after normalization.
+- Creation action without required id: REJECTED as expected.
+- Unknown parameter on ADD_CUBE: REJECTED as expected.
+- ZIP archive integrity: PASS.
+
+Runtime verification boundary
+This package was not executed inside Blender by the build process. The user must install it in Blender 5.0.1 and repeat the three previously failing tests (DELETE_OBJECT, ADD_BOOLEAN_MODIFIER, ANALYZE_MESH), then verify their scene results and Undo/Redo. Existing runtime behavior for all other operations is unchanged by the 1.1.2 code changes, but the complete package still requires a Blender runtime smoke test.

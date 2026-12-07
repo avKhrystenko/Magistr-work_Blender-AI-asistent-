@@ -1,0 +1,44 @@
+Blender AI Assistant 1.0.0 — Validation Report
+
+Build target: Blender 5.0+
+Package version: 1.0.0
+Source baseline: runtime-tested 0.8.4 code line; no functional Action Controller or RAG logic changes in this release.
+
+Static checks run for this package:
+- Python syntax compilation for all package Python files: PASS
+- TOML manifest parse: PASS
+- Manifest version 1.0.0 and Blender minimum 5.0.0: PASS
+- Starter knowledge corpus inspection: 39 documents / 160 chunks; 30 TOOLS documents / 123 TOOLS chunks: PASS
+- Router scenario matrix (LEARNING, ERROR, TOOLS, WORKFLOW and explicit manual selection): PASS
+- JSON action-plan validation (valid multi-object plan, invalid/unknown operation, invalid references, numeric bounds, duplicate IDs and parent cycle rejection): PASS
+- Knowledge helpers (module tagging, document chunking, facet metadata, lexical retrieval helpers): PASS
+- Source URL validation (HTTPS only, reject embedded credentials/unsafe schemes): PASS
+- ZIP archive integrity: PASS
+
+Runtime behavior observed by the user in Blender 5.0.1 on the 0.8.x code line:
+- RAG indexing and incremental embedding reuse.
+- Learning, Error, Tools and Workflow manual/AUTO routing tests.
+- Module-aware source retrieval and clickable/copyable source URLs.
+- Tools catalog recommendations with product documentation and product links.
+- Lexical fallback during a simulated Embeddings API outage; Responses API remained available.
+- 20-step geometry plan: five Mesh objects, five Bevel modifiers, four Parent–Child relationships.
+- Geometric seam test for tabletop/legs: tabletop lower face and leg upper faces both at Z=1.0.
+- Parent transform propagation to children, plus Undo and Redo.
+- Earlier runtime tests covered UUID-based plan progress, manual-delete guard and plan continuation after Undo restored an object.
+
+Important distinction:
+- The runtime checks above were performed on prior 0.8.x builds whose functional code is retained in 1.0.0.
+- The exact 1.0.0 ZIP has not yet been installed in Blender 5.0.1 in this session. The final install smoke test remains required.
+
+Known scope limits:
+- Action Controller supports only SET_OBJECT_MODE, ADD_CUBE, ADD_CYLINDER, ADD_UV_SPHERE, ADD_PLANE, ADD_CONE, ADD_TORUS, DUPLICATE_OBJECT, SET_TRANSFORM, RENAME_OBJECT, ADD_BEVEL_MODIFIER and PARENT_OBJECT.
+- It does not create/move Blender Collections, execute Join/Boolean/Delete or arbitrary Python, or perform complete mesh-topology/collision validation.
+- The bundled Tools catalog is curated and does not auto-refresh vendor pricing, license or compatibility data.
+
+Recommended final smoke test after installing 1.0.0:
+1. Confirm Blender reports version 1.0.0 and API key configured state.
+2. Send one AUTO Learning query and one AUTO Error query; confirm status modules.
+3. Send one AUTO Tools query; confirm Tools-only source cards and product/documentation URLs.
+4. Generate a small geometry plan; approve each step individually.
+5. Confirm Parent–Child movement and one Undo/Redo cycle.
+6. Restart Blender and verify extension loads and the prior local RAG index remains available. Re-index only if Blender reports the index is outdated or the knowledge documents changed.

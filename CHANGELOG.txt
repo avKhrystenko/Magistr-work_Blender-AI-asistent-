@@ -1,0 +1,88 @@
+Blender AI Assistant — Changelog
+
+1.1.2 — Action Plan ID Normalization
+- Add a final per-step ID self-audit to the Action Plan generation instructions.
+- Automatically remove an unnecessary step-level id only from actions where id is not part of the schema.
+- Preserve strict validation for required creation IDs, unknown parameters, invalid references, unsupported actions and all other schema constraints.
+- Show a status notice when unnecessary IDs have been normalized.
+- Keep runtime handlers, per-step approval, UUID tracking and Undo/Redo behavior unchanged.
+
+1.1.1 — Action Plan ID Schema Clarification
+- Explicitly restrict the step-level id field to object/collection creation and duplication actions.
+- Add concrete valid examples for modifier, Join and Delete steps without id.
+- Improve validator errors to name the action that incorrectly contains id and explain where object references belong.
+- Preserve strict validation; invalid plans are rejected rather than silently rewritten.
+- No changes to Blender runtime action handlers; the 1.1.0 action set remains a candidate pending user runtime verification.
+
+1.1.0 — Expanded Controlled Scene Actions
+- Add controlled creation of Blender Collections and movement of current-plan objects between collections.
+- Add non-destructive Boolean Modifier creation (Difference, Union, Intersect).
+- Add Join and Delete for objects created by the active plan, with dependency checks and UUID lifecycle tracking.
+- Add Subdivision, Apply Transform and mesh cleanup actions using bounded parameters.
+- Add Subdivision Surface, Mirror, Array and Solidify modifier actions.
+- Add basic mesh-topology diagnostics and BVH triangle-surface intersection reporting; these are not complete solid-collision or self-intersection proofs.
+- Extend UUID/Undo/Redo synchronization to account for plan-authorized object deletion/join and plan-created collections.
+- Add a diagnostics report to the add-on panel and warnings for destructive steps.
+- Keep arbitrary Python/shell execution prohibited; the expanded action list remains allowlisted.
+- Functional runtime tests for the new actions in Blender 5.0.1 are required before declaring this release fully verified.
+
+1.0.0 — First stable release
+- Consolidates the 0.8.x feature line into the 1.0.0 release.
+- Retains the four assistant modules: Learning, Error Analyzer, AI Tool Advisor and Workflow Advisor, with automatic/manual routing.
+- Retains module-aware local RAG, curated AI Tools Catalog, cited source cards and lexical fallback.
+- Retains controlled JSON Action Plans, allowlisted scene operations, per-step approval, UUID registry, manual-delete guard and Undo/Redo synchronization.
+- Updates package metadata, user documentation, installation guide, limitations and release validation report.
+- No scene-action or index-schema changes relative to 0.8.4; an existing 0.8.4 knowledge index should not require re-embedding solely for this version update.
+
+Release note
+- This is a stable packaging/documentation release based on the runtime-tested 0.8.4 code line. No new geometry operations are introduced in 1.0.0.
+- Collections creation/movement, Join, Boolean, Delete, arbitrary geometry operations and full automatic mesh-topology validation are outside the current Action Controller allowlist.
+
+0.8.4 — AUTO Routing Intent-Priority Fix
+- Extend ERROR classification to diagnostic symptoms including artifacts, intersections, deformation, duplicated geometry, abnormal results and uneven surfaces.
+- Require symptom/diagnostic intent combinations for implicit error routing, so generic workflow prompts remain WORKFLOW.
+- Give explicit tool-selection intent priority over generic symptoms, e.g. requests to recommend tools for a technical issue.
+- Preserve manual routing and all RAG/catalog/Action Controller behavior.
+
+0.8.3 — Expanded AI Tools Catalog and Product Links
+- Expand the Tools knowledge collection with additional products across generation, retopology, texturing, rigging/animation and Blender integration.
+- Add separate product homepage and feature documentation URLs.
+- Improve alternative-product coverage and classify AI services, models, traditional software, automated tools, Blender add-ons and integration bridges.
+
+0.8.2 — Stage-Aware AI Tools Knowledge and Trusted Sources
+- Split Tripo source coverage into dedicated records for retopology, AI texturing, rigging/animation and DCC Bridge.
+- Add tool-kind and capability metadata.
+- Add capability-aware Tools retrieval and checked/updated-date metadata.
+
+0.8.1 — Module-Aware RAG, Catalog and Citation Routing
+- Add module tags to indexed chunks and filter vector/lexical retrieval by module.
+- Add the dedicated AI Tools Catalog and source citation filtering.
+- Preserve legacy index compatibility and user-edited knowledge files.
+
+0.8.0 — Streamlined UI and User Controls
+- Redesign the View3D sidebar and expose model, routing and RAG controls.
+- Add compact action-plan display, expand/collapse controls and Copy JSON Plan.
+- Retain per-step approval, cancellation, UUID registry, manual-delete guard and Undo/Redo.
+
+0.7.2 — Expanded Mesh Diagnostics Knowledge and Citation Accuracy
+- Add Blender 5.0 Mesh Clean Up and Editing Normals starter notes.
+- Correct starter note metadata without overwriting user edits.
+- Strengthen evidence-to-citation rules.
+
+0.7.1 — Interactive RAG Sources
+- Add dedicated source cards with validated HTTPS Open and Copy actions.
+
+0.7.0 — Local RAG
+- Add local document ingestion, heading-aware chunking, OpenAI embeddings, local vector ranking and lexical fallback.
+
+0.6.1 — Manual Delete Guard
+- Track scene objects with UUIDs and block plan continuation when plan objects are manually deleted or detached.
+
+0.6.0 — UUID and Undo/Redo Synchronization
+- Track plan/step/object identity and synchronize progress after Blender Undo/Redo.
+
+0.5.1 — Object Naming Fix
+- Preserve explicit Blender object names during plan execution.
+
+0.5.0 — Multi-Object Action Controller
+- Add validated multi-object geometry plans with allowlisted actions and per-step approval.

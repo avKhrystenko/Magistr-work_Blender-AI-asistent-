@@ -1,0 +1,80 @@
+Blender AI Assistant 1.1.0 — Validation Report
+
+Build target: Blender 5.0+
+Package version: 1.1.0
+Baseline: user-provided 1.0.0 ZIP. The 1.0.0 archive is preserved unchanged as the stable baseline.
+Release status: candidate build; new Blender runtime actions require user verification in Blender 5.0.1.
+
+1. Changes introduced in 1.1.0
+
+- CREATE_COLLECTION and MOVE_OBJECT_TO_COLLECTION: create plan-owned Blender collections and move plan-owned objects into them.
+- ADD_SUBSURF_MODIFIER, ADD_MIRROR_MODIFIER, ADD_ARRAY_MODIFIER, ADD_SOLIDIFY_MODIFIER and ADD_BOOLEAN_MODIFIER.
+- Boolean is added as a non-applied modifier (Difference, Union or Intersect); the operand is retained.
+- APPLY_TRANSFORM, CLEAN_MESH and bounded SUBDIVIDE_MESH operations.
+- JOIN_OBJECTS: joins only mesh objects created by the current plan. It is blocked when involved objects have Parent-Child links or modifiers, to avoid losing dependencies or modifier settings.
+- DELETE_OBJECT: deletes only objects created by the current plan; deletion is blocked when the object has parent/child relations or is used as a Boolean operand.
+- ANALYZE_MESH: reports mesh counts, non-manifold/boundary/wire edges, loose vertices, zero-length edges, zero-area faces and BVH triangle-surface self-intersections.
+- CHECK_COLLISIONS: reports BVH triangle-surface self-intersections and intersections between specified objects using evaluated meshes in world coordinates.
+- UUID tracking and plan progress synchronization are extended to plan-created collections and plan-authorized Join/Delete operations.
+- Diagnostic results are displayed in the add-on panel; destructive steps display a warning before confirmation.
+- Arbitrary Python, shell, eval/exec or code returned by the model is never executed. Each scene-changing action still requires a separate user confirmation.
+
+2. Scope of geometry diagnostics
+
+ANALYZE_MESH and CHECK_COLLISIONS provide practical diagnostics, not a mathematically exhaustive proof of mesh correctness or collision-free solids. BVH checks operate on evaluated triangle surfaces. They do not guarantee detection of complete containment of one closed volume inside another, every physical collision configuration, all mesh defects, or artistic quality problems. Results must be reviewed visually in Blender.
+
+CLEAN_MESH and SUBDIVIDE_MESH are bounded BMesh operations; they are not arbitrary mesh-editing capabilities. Boolean remains a non-destructive modifier and is not automatically applied. Join/Delete are destructive operations and are deliberately restricted to objects created by the current plan.
+
+3. Static checks performed outside Blender
+
+- Python syntax compilation for package Python files: PASS.
+- TOML manifest parsing: PASS.
+- Extension manifest schema_version is 1.0.0; extension package version is 1.1.0; Blender minimum is 5.0.0: PASS.
+- Starter knowledge corpus inspection: 39 documents, including 30 TOOLS catalog documents: PASS.
+- JSON action-plan validator test matrix: 11/11 PASS.
+  * Legacy primitive creation and Parent-Child plan accepted.
+  * Collection creation and object movement plan accepted.
+  * Boolean modifier plan accepted.
+  * Join plan accepted; joined source IDs are no longer reusable.
+  * Delete plan accepted; deleted object ID is no longer reusable.
+  * Mesh cleanup, analysis and collision-check plan accepted.
+  * Bounded subdivision and modifier plan accepted.
+  * Arbitrary-code operation rejected.
+  * Unknown operation parameter rejected.
+- ZIP archive integrity: to be confirmed after packaging; see delivery validation below.
+
+4. Inherited runtime checks from the 0.8.x code line
+
+The user previously confirmed in Blender 5.0.1 that the 0.8.x functional line supports:
+- Learning, Error, Tools and Workflow responses with manual and AUTO routing.
+- RAG indexing, source filtering, clickable/copyable source URLs and lexical fallback test under simulated Embeddings API outage.
+- A 20-step geometry plan creating five mesh objects, five Bevel modifiers and four Parent-Child relationships.
+- Correct tabletop/leg seam coordinates in the desk test (both boundaries at Z=1.0).
+- Parent transform propagation, Undo/Redo, UUID plan tracking and blocking after manual object deletion; continuation after Undo restores the object.
+
+The 1.0.0 release retained the 0.8.4 functional code line. These inherited tests do not constitute runtime testing of the new 1.1.0 operations.
+
+5. Required runtime test plan in Blender 5.0.1
+
+Install the 1.1.0 ZIP from Edit > Preferences > Get Extensions > Install from Disk. Keep the 1.0.0 ZIP as a backup. Run the following in a disposable .blend file and confirm each plan step individually:
+
+R-01. Startup and upgrade: verify extension version 1.1.0, API-key configured status, UI panel, and successful Blender restart.
+R-02. Collections: create two plan-owned mesh objects, create a collection, move both objects into it; verify Outliner hierarchy and object visibility.
+R-03. Collections Undo/Redo: undo and redo collection creation and object movement; verify the plan progress and collection registry remain consistent.
+R-04. Boolean: create a target cube and an operand cylinder, add a Boolean Difference modifier; verify the modifier references the operand and the operand remains in the scene. Undo/Redo the modifier step.
+R-05. Join: create two simple plan-owned mesh objects without parenting or modifiers, join source into target; verify one resulting mesh, expected Outliner result, plan progress and Undo/Redo.
+R-06. Join safety: attempt Join with a parented object or an object containing a modifier; verify operation is rejected without changing the scene.
+R-07. Delete: create a temporary plan-owned mesh object and delete it; verify the plan remains consistent. Undo and Redo; verify registry and progress are synchronized.
+R-08. Delete safety: attempt to delete an object with children, an object with a parent, a non-plan object, or a Boolean operand; verify rejection.
+R-09. Modifiers: add Subdivision, Mirror, Array and Solidify modifiers separately; verify values in the modifier panel and Undo/Redo each action.
+R-10. Mesh operations: apply transforms, run Clean Mesh on a duplicated test mesh, and subdivide a separate test mesh with cuts=1; inspect geometry and Undo/Redo.
+R-11. Mesh analysis: analyze a default cube and a deliberately prepared test mesh containing a loose vertex or boundary/non-manifold element; compare the report with Edit Mode inspection.
+R-12. Collision/self-intersection: test two intersecting cubes, two separated cubes, and a deliberately self-intersecting test mesh. Compare reported BVH pairs with a visual inspection. Remember that full containment is not covered.
+R-13. Regression: repeat the previous 20-step table plan; verify all prior primitive, Bevel, Parent-Child, UUID and Undo/Redo behavior still works.
+R-14. Manual change guard: manually delete a required object outside the plan; verify plan blocks. Undo to restore and verify continuation.
+
+6. Release verification boundary
+
+The new 1.1.0 action handlers and validator have passed static checks, including 11 action-plan validation cases. No Blender executable is available in the build environment, so the new bpy/BMesh/BVH operations have not been run here. Do not mark 1.1.0 fully runtime-verified until R-01 through the relevant R-14 tests are performed in Blender 5.0.1 and the results are recorded.
+
+The original 1.0.0 archive remains the known stable baseline. If a runtime test reveals a defect, fix it in a subsequent 1.1.x build and retain the test evidence.
