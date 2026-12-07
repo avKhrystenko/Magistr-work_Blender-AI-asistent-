@@ -1,0 +1,1 @@
+# Magistr-work_Blender-AI-asistent-
